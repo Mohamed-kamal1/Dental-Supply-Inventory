@@ -1,0 +1,133 @@
+import type { InventoryItem } from './types';
+
+// Dates are computed relative to "today" so the demo always shows a realistic
+// spread of expired, expiring-soon, and healthy items regardless of when the
+// app is opened.
+function daysFromNow(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+export const SEED_ITEMS: InventoryItem[] = [
+  {
+    id: 'itm-001',
+    name: 'Filtek Supreme Ultra A2 Shade',
+    category: 'Composite Resins',
+    sku: 'CMP-FIL-A2',
+    quantity: 24,
+    minThreshold: 10,
+    batchNumber: 'CMP2401-A2',
+    expirationDate: daysFromNow(210),
+  },
+  {
+    id: 'itm-002',
+    name: 'Tetric EvoCeram B1 Shade',
+    category: 'Composite Resins',
+    sku: 'CMP-TET-B1',
+    quantity: 6,
+    minThreshold: 8,
+    batchNumber: 'TET2312-B1',
+    expirationDate: daysFromNow(18),
+  },
+  {
+    id: 'itm-003',
+    name: 'Z250 Universal Composite A3',
+    category: 'Composite Resins',
+    sku: 'CMP-Z250-A3',
+    quantity: 15,
+    minThreshold: 10,
+    batchNumber: 'Z2502403-A3',
+    expirationDate: daysFromNow(95),
+  },
+  {
+    id: 'itm-004',
+    name: 'Lidocaine 2% with Epinephrine',
+    category: 'Anesthetics',
+    sku: 'ANE-LID-2E',
+    quantity: 40,
+    minThreshold: 20,
+    batchNumber: 'LID2402-2E',
+    expirationDate: daysFromNow(140),
+  },
+  {
+    id: 'itm-005',
+    name: 'Articaine 4% with Epinephrine',
+    category: 'Anesthetics',
+    sku: 'ANE-ART-4E',
+    quantity: 12,
+    minThreshold: 15,
+    batchNumber: 'ART2311-4E',
+    expirationDate: daysFromNow(25),
+  },
+  {
+    id: 'itm-006',
+    name: 'Mepivacaine 3% Plain',
+    category: 'Anesthetics',
+    sku: 'ANE-MEP-3P',
+    quantity: 30,
+    minThreshold: 15,
+    batchNumber: 'MEP2401-3P',
+    expirationDate: daysFromNow(-5),
+  },
+  {
+    id: 'itm-007',
+    name: 'Self-Seal Sterilization Pouches (Small)',
+    category: 'Sterilization Pouches',
+    sku: 'STR-POU-SM',
+    quantity: 200,
+    minThreshold: 100,
+    batchNumber: 'POU2401-SM',
+    expirationDate: daysFromNow(320),
+  },
+  {
+    id: 'itm-008',
+    name: 'Self-Seal Sterilization Pouches (Large)',
+    category: 'Sterilization Pouches',
+    sku: 'STR-POU-LG',
+    quantity: 45,
+    minThreshold: 80,
+    batchNumber: 'POU2312-LG',
+    expirationDate: daysFromNow(12),
+  },
+  {
+    id: 'itm-009',
+    name: 'Indicators Strips Roll',
+    category: 'Sterilization Pouches',
+    sku: 'STR-IND-RL',
+    quantity: 8,
+    minThreshold: 12,
+    batchNumber: 'IND2402-RL',
+    expirationDate: daysFromNow(180),
+  },
+  {
+    id: 'itm-010',
+    name: 'Periodontal Probe UNC-15',
+    category: 'Instruments',
+    sku: 'INS-PRB-15',
+    quantity: 14,
+    minThreshold: 6,
+    batchNumber: 'PRB2401-15',
+    expirationDate: daysFromNow(365),
+  },
+  {
+    id: 'itm-011',
+    name: 'Matrix Bands .0015 Thick',
+    category: 'Instruments',
+    sku: 'INS-MTX-15',
+    quantity: 3,
+    minThreshold: 10,
+    batchNumber: 'MTX2312-15',
+    expirationDate: daysFromNow(400),
+  },
+  {
+    id: 'itm-012',
+    name: 'Surgical Extraction Forceps',
+    category: 'Instruments',
+    sku: 'INS-FRC-SX',
+    quantity: 7,
+    minThreshold: 4,
+    batchNumber: 'FRC2401-SX',
+    expirationDate: daysFromNow(-22),
+  },
+];
