@@ -55,7 +55,7 @@ function ChartCard({
   className?: string;
 }) {
   return (
-    <Card className={cn('p-5 transition-shadow duration-200 hover:shadow-md animate-slide-up', className)}>
+    <Card className={cn('p-4 transition-shadow duration-200 hover:shadow-md sm:p-5 animate-slide-up', className)}>
       <h3 className="text-sm font-semibold text-foreground">{title}</h3>
       <p className="mb-4 text-xs text-muted-foreground">{description}</p>
       {children}
@@ -173,7 +173,7 @@ export function Charts({ items }: ChartsProps) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
       <ChartCard
         title="Items by Category"
         description="Distribution across supply categories"
@@ -315,7 +315,7 @@ export function Charts({ items }: ChartsProps) {
                     key={entry.name}
                     onClick={() => toggleStatus(entry.name)}
                     className={cn(
-                      'flex items-center gap-1.5 text-xs transition-opacity hover:opacity-80',
+                      'flex min-h-8 items-center gap-1.5 rounded px-1 text-xs transition-opacity hover:opacity-80',
                       isHidden && 'opacity-40'
                     )}
                   >

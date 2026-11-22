@@ -41,7 +41,11 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           {children}
-          <Toaster richColors position="bottom-right" />
+          <Toaster
+            richColors
+            position="bottom-center"
+            toastOptions={{ className: 'mb-16 sm:mb-0' }}
+          />
         </ThemeProvider>
       </body>
     </html>

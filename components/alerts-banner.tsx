@@ -57,12 +57,12 @@ export function AlertsBanner({ alerts, onMarkExpiredDisposed }: AlertsBannerProp
   return (
     <div
       className={cn(
-        'rounded-xl border p-4 shadow-sm transition-colors animate-slide-up',
+        'relative rounded-xl border p-3 shadow-sm transition-colors sm:p-4 animate-slide-up',
         bannerClass
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex items-start gap-2 pr-7 sm:items-center sm:pr-0">
           {hasCritical && (
             <span className="relative flex h-2.5 w-2.5 shrink-0">
               <span className="absolute inline-flex h-full w-full rounded-full bg-red-500 animate-pulse-dot" />
@@ -102,12 +102,12 @@ export function AlertsBanner({ alerts, onMarkExpiredDisposed }: AlertsBannerProp
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2 sm:shrink-0">
           {expiredCount > 0 && (
             <Button
               variant="outline"
               size="sm"
-              className="h-8 gap-1.5 border-red-500/30 text-xs text-red-600 hover:bg-red-500/10 hover:text-red-700 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10"
+              className="h-10 w-full gap-1.5 border-red-500/30 text-xs text-red-600 hover:bg-red-500/10 hover:text-red-700 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10 sm:h-8 sm:w-auto"
               onClick={onMarkExpiredDisposed}
             >
               Mark expired as disposed
@@ -116,7 +116,7 @@ export function AlertsBanner({ alerts, onMarkExpiredDisposed }: AlertsBannerProp
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 shrink-0"
+            className="absolute right-1.5 top-1.5 h-8 w-8 shrink-0 sm:static"
             onClick={() => setDismissed(true)}
           >
             <X className="h-4 w-4" />

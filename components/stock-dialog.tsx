@@ -114,10 +114,11 @@ export function StockDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-          {item.name} · batch <span className="font-mono">{item.batchNumber}</span> ·{' '}
-          {item.quantity} units available
-          {!isReceive && ' · expiring ' + item.expirationDate}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+          <span className="font-medium text-foreground">{item.name}</span>
+          <span>· batch <span className="font-mono">{item.batchNumber}</span></span>
+          <span>· {item.quantity} available</span>
+          {!isReceive && <span>· expiring {item.expirationDate}</span>}
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -137,10 +138,35 @@ export function StockDialog({
                 setError('');
               }}
               placeholder={isReceive ? 'e.g. 12' : '1'}
+              className="h-11 text-base sm:h-10 sm:text-sm"
+              inputMode="numeric"
               autoFocus
             />
             {!isReceive && (
-              <p className="text-xs text-muted-foreground">Maximum {item.quantity} units.</p>
+              <>
+                <p className="text-xs text-muted-foreground">Maximum {item.quantity} units.</p>
+                {item.quantity > 0 && (
+                  <div className="flex gap-2">
+                    {Array.from(new Set([1, 5, item.quantity]))
+                      .filter((n) => n > 0)
+                      .map((n) => (
+                        <Button
+                          key={n}
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-9 flex-1"
+                          onClick={() => {
+                            setAmount(String(n));
+                            setError('');
+                          }}
+                        >
+                          {n === item.quantity ? `All (${n})` : n}
+                        </Button>
+                      ))}
+                  </div>
+                )}
+              </>
             )}
           </div>
 
@@ -185,7 +211,7 @@ export function StockDialog({
               </div>
 
               {asNewBatch && (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="receive-batch">Batch Number</Label>
                     <Input
@@ -214,7 +240,7 @@ export function StockDialog({
             </>
           )}
 
-          {error && <p className="text-xs text-destructive">{error}</p>}
+          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
 
           <DialogFooter className="pt-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

@@ -314,22 +314,22 @@ export function InventoryTable({
 
   return (
     <div className="space-y-4">
-      {/* Toolbar */}
-      <div className="sticky top-[60px] z-10 -mx-4 flex flex-col gap-3 border-b border-border/40 bg-background/80 px-4 py-3 backdrop-blur-md sm:flex-row sm:items-center sm:flex-wrap sm:rounded-lg sm:border sm:px-3">
-        <div className="relative flex-1 min-w-[200px]">
+      {/* Toolbar: compact 2-column layout on phones, single sticky row on larger screens */}
+      <div className="-mx-3 grid grid-cols-2 gap-2 border-b border-border/40 bg-background/80 px-3 py-3 backdrop-blur-md sm:sticky sm:top-[66px] sm:z-10 sm:-mx-6 sm:flex sm:flex-wrap sm:items-center sm:rounded-lg sm:border sm:px-3">
+        <div className="relative col-span-2 min-w-0 sm:min-w-[200px] sm:flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search by name, SKU, or batch..."
+            placeholder="Search name, SKU, batch..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9"
+            className="h-11 pl-9 sm:h-10"
           />
         </div>
         <Select
           value={category}
           onValueChange={(v) => setCategory(v as Category | 'All')}
         >
-          <SelectTrigger className="w-full sm:w-48">
+          <SelectTrigger className="h-11 w-full sm:h-10 sm:w-48">
             <SelectValue placeholder="Category" />
           </SelectTrigger>
           <SelectContent>
@@ -357,7 +357,7 @@ export function InventoryTable({
           value={statusFilter}
           onValueChange={(v) => onStatusFilterChange(v as ItemStatus | 'All')}
         >
-          <SelectTrigger className="w-full sm:w-44">
+          <SelectTrigger className="h-11 w-full sm:h-10 sm:w-44">
             <SelectValue placeholder="Status" />
           </SelectTrigger>
           <SelectContent>
@@ -373,11 +373,11 @@ export function InventoryTable({
             ))}
           </SelectContent>
         </Select>
-        <div className="flex items-center gap-2">
+        <div className="col-span-2 flex items-center gap-2 sm:ml-auto">
           <Button
             variant="outline"
             size="sm"
-            className="gap-2 transition-colors hover:bg-primary/5 hover:text-primary"
+            className="h-11 flex-1 gap-2 transition-colors hover:bg-primary/5 hover:text-primary sm:h-9 sm:flex-none"
             onClick={() => exportCsv(filtered)}
             disabled={filtered.length === 0}
           >
@@ -387,7 +387,7 @@ export function InventoryTable({
           <Button
             variant="outline"
             size="icon"
-            className="h-9 w-9 shrink-0"
+            className="h-11 w-11 shrink-0 sm:h-9 sm:w-9"
             onClick={() => setDense((d) => !d)}
             aria-label={dense ? 'Switch to comfortable spacing' : 'Switch to compact spacing'}
             title={dense ? 'Comfortable spacing' : 'Compact spacing'}
@@ -399,14 +399,14 @@ export function InventoryTable({
 
       {/* Bulk action bar */}
       {selectedInFilter.length > 0 && (
-        <div className="flex items-center justify-between rounded-lg border border-primary/20 bg-primary/5 px-4 py-2 animate-slide-up">
+        <div className="flex flex-col gap-2 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 animate-slide-up sm:flex-row sm:items-center sm:justify-between sm:px-4">
           <span className="text-sm font-medium text-foreground">
             {selectedInFilter.length} selected
           </span>
           <Button
             variant="destructive"
             size="sm"
-            className="gap-2"
+            className="h-10 w-full gap-2 sm:h-9 sm:w-auto"
             onClick={handleBulkDelete}
           >
             <Trash2 className="h-4 w-4" />
@@ -560,82 +560,98 @@ export function InventoryTable({
         ) : (
           filtered.map((item) => {
             const status = getItemStatus(item);
-            const isLow = getItemFlags(item).lowStock;
+            const flags = getItemFlags(item);
             const isSelected = selected.has(item.id);
             return (
               <div
                 key={item.id}
                 className={cn(
-                  'relative overflow-hidden rounded-lg border p-4 transition-colors',
-                  isSelected ? 'border-primary/40 bg-primary/5' : 'hover:border-primary/30 hover:bg-muted/30'
+                  'relative overflow-hidden rounded-xl border p-3.5 transition-colors',
+                  isSelected ? 'border-primary/40 bg-primary/5' : 'hover:border-primary/30 hover:bg-muted/20'
                 )}
               >
                 <span className={cn('absolute left-0 top-0 h-full w-1', STATUS_EDGE_COLORS[status])} />
                 <div className="flex items-start justify-between gap-2 pl-2">
-                  <div className="flex items-start gap-2">
+                  <div className="flex min-w-0 items-start gap-2">
                     <Checkbox
                       checked={isSelected}
                       onCheckedChange={() => toggleSelect(item.id)}
                       aria-label={`Select ${item.name}`}
-                      className="mt-1"
+                      className="mt-0.5 h-5 w-5 shrink-0"
                     />
-                    <div>
-                      <p className="font-medium">{item.name}</p>
-                      <p className="text-xs text-muted-foreground">
+                    <div className="min-w-0">
+                      <p className="font-semibold leading-snug text-foreground">{item.name}</p>
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
                         {item.category} · {item.sku}
                       </p>
                     </div>
                   </div>
-                  <StatusCell item={item} onToggleOrdered={onToggleOrdered} />
+                  <StatusCell item={item} onToggleOrdered={onToggleOrdered} align="end" />
                 </div>
-                <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 pl-2 text-xs">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Stock</span>
-                    <span
+
+                <div className="mt-3 grid grid-cols-2 gap-2 pl-2">
+                  <div className="rounded-lg bg-muted/40 px-2.5 py-2">
+                    <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                      Stock
+                    </p>
+                    <div className="mt-0.5 flex items-baseline justify-between gap-1">
+                      <span
+                        className={cn(
+                          'text-lg font-semibold tabular-nums',
+                          flags.lowStock && 'text-amber-600 dark:text-amber-400'
+                        )}
+                      >
+                        {item.quantity}
+                      </span>
+                      <span className="text-[11px] text-muted-foreground">
+                        min {item.minThreshold}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="rounded-lg bg-muted/40 px-2.5 py-2">
+                    <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                      Expires
+                    </p>
+                    <p
                       className={cn(
-                        'font-medium tabular-nums',
-                        isLow && 'text-amber-600 dark:text-amber-400'
+                        'mt-0.5 text-sm font-medium tabular-nums',
+                        (flags.expired || flags.expiringSoon) && 'text-orange-600 dark:text-orange-400',
+                        flags.expired && 'text-red-600 dark:text-red-400'
                       )}
                     >
-                      {item.quantity}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Min</span>
-                    <span className="tabular-nums">{item.minThreshold}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Batch</span>
-                    <span className="font-mono">{item.batchNumber}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Expires</span>
-                    <span>{formatDate(item.expirationDate)}</span>
+                      {formatDate(item.expirationDate)}
+                    </p>
+                    <p className="truncate font-mono text-[10px] text-muted-foreground">
+                      {item.batchNumber}
+                    </p>
                   </div>
                 </div>
-                <div className="mt-3 flex flex-wrap items-center gap-2 pl-2">
+
+                <div className="mt-3 grid grid-cols-2 gap-2 pl-2">
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-8 gap-1"
+                    className="h-11 gap-2"
                     onClick={() => onUse(item)}
                   >
-                    <ArrowDownToLine className="h-3.5 w-3.5" />
+                    <ArrowDownToLine className="h-4 w-4" />
                     Use
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-8 gap-1 border-primary/30 text-primary hover:bg-primary/10"
+                    className="h-11 gap-2 border-primary/30 text-primary hover:bg-primary/10"
                     onClick={() => onReceive(item)}
                   >
-                    <PackagePlus className="h-3.5 w-3.5" />
+                    <PackagePlus className="h-4 w-4" />
                     Receive
                   </Button>
+                </div>
+                <div className="mt-1 flex items-center justify-end gap-1 pl-2">
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-8 gap-1"
+                    className="h-9 gap-1 text-muted-foreground"
                     onClick={() => onEdit(item)}
                   >
                     <Pencil className="h-3.5 w-3.5" />
@@ -644,7 +660,7 @@ export function InventoryTable({
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-8 gap-1 text-muted-foreground hover:text-destructive"
+                    className="h-9 gap-1 text-muted-foreground hover:text-destructive"
                     onClick={() => onDelete(item)}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -678,9 +694,11 @@ export function InventoryTable({
 function StatusCell({
   item,
   onToggleOrdered,
+  align = 'start',
 }: {
   item: InventoryItem;
   onToggleOrdered: (item: InventoryItem) => void;
+  align?: 'start' | 'end';
 }) {
   const flags = getItemFlags(item);
   const status = getItemStatus(item);
@@ -690,8 +708,13 @@ function StatusCell({
   if (flags.lowStock && status !== 'Low Stock') extras.push('Low Stock');
 
   return (
-    <div className="flex flex-col items-start gap-1.5">
-      <div className="flex flex-wrap items-center gap-1">
+    <div
+      className={cn(
+        'flex flex-col gap-1.5',
+        align === 'end' ? 'max-w-[150px] items-end text-right' : 'items-start'
+      )}
+    >
+      <div className={cn('flex flex-wrap gap-1', align === 'end' ? 'justify-end' : 'items-center')}>
         <StatusBadge status={status} />
         {extras.map((extra) => (
           <span
