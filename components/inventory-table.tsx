@@ -1,14 +1,16 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDown,
+  ArrowDownToLine,
   ArrowUp,
+  Check,
   ChevronsUpDown,
   Download,
   PackageOpen,
+  PackagePlus,
   Pencil,
-  Plus,
   Rows3,
   Rows4,
   Search,
@@ -40,19 +42,36 @@ import {
   type InventoryItem,
   type ItemStatus,
 } from '@/lib/types';
-import { getItemStatus } from '@/hooks/use-inventory';
+import { getItemFlags, getItemStatus, matchesStatus } from '@/hooks/use-inventory';
 import { cn } from '@/lib/utils';
 
 type SortKey = 'name' | 'category' | 'quantity' | 'expirationDate';
 type SortDir = 'asc' | 'desc';
 
+export interface TableSortRequest {
+  key: SortKey;
+  dir: SortDir;
+  nonce: number;
+}
+
 interface InventoryTableProps {
   items: InventoryItem[];
+  statusFilter: ItemStatus | 'All';
+  onStatusFilterChange: (status: ItemStatus | 'All') => void;
   onEdit: (item: InventoryItem) => void;
   onDelete: (item: InventoryItem) => void;
-  onRestock: (item: InventoryItem) => void;
+  onUse: (item: InventoryItem) => void;
+  onReceive: (item: InventoryItem) => void;
+  onToggleOrdered: (item: InventoryItem) => void;
   onBulkDelete: (items: InventoryItem[]) => void;
+  sortRequest?: TableSortRequest | null;
 }
+
+const EXTRA_FLAG_STYLES: Record<string, string> = {
+  'Low Stock': 'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+  'Expiring Soon': 'border-orange-500/25 bg-orange-500/10 text-orange-700 dark:text-orange-300',
+  Expired: 'border-red-500/25 bg-red-500/10 text-red-700 dark:text-red-300',
+};
 
 const STATUS_EDGE_COLORS: Record<ItemStatus, string> = {
   'In Stock': 'bg-emerald-500',
@@ -147,18 +166,28 @@ function StockBar({ item }: { item: InventoryItem }) {
 
 export function InventoryTable({
   items,
+  statusFilter,
+  onStatusFilterChange,
   onEdit,
   onDelete,
-  onRestock,
+  onUse,
+  onReceive,
+  onToggleOrdered,
   onBulkDelete,
+  sortRequest,
 }: InventoryTableProps) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<Category | 'All'>('All');
-  const [statusFilter, setStatusFilter] = useState<ItemStatus | 'All'>('All');
   const [sortKey, setSortKey] = useState<SortKey>('name');
   const [sortDir, setSortDir] = useState<SortDir>('asc');
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [dense, setDense] = useState(false);
+
+  useEffect(() => {
+    if (!sortRequest) return;
+    setSortKey(sortRequest.key);
+    setSortDir(sortRequest.dir);
+  }, [sortRequest]);
 
   const statusCounts = useMemo(() => {
     const counts: Record<string, number> = {
@@ -169,7 +198,9 @@ export function InventoryTable({
       Expired: 0,
     };
     for (const item of items) {
-      counts[getItemStatus(item)] += 1;
+      for (const status of STATUS_OPTIONS) {
+        if (status !== 'All' && matchesStatus(item, status)) counts[status] += 1;
+      }
     }
     return counts;
   }, [items]);
@@ -186,14 +217,13 @@ export function InventoryTable({
     const q = search.trim().toLowerCase();
     const result = items.filter((item) => {
       const matchesCategory = category === 'All' || item.category === category;
-      const matchesStatus =
-        statusFilter === 'All' || getItemStatus(item) === statusFilter;
+      const matchesStatusFilter = matchesStatus(item, statusFilter);
       const matchesSearch =
         q === '' ||
         item.name.toLowerCase().includes(q) ||
         item.sku.toLowerCase().includes(q) ||
         item.batchNumber.toLowerCase().includes(q);
-      return matchesCategory && matchesStatus && matchesSearch;
+      return matchesCategory && matchesStatusFilter && matchesSearch;
     });
     result.sort((a, b) => {
       let cmp = 0;
@@ -254,7 +284,7 @@ export function InventoryTable({
   function clearFilters() {
     setSearch('');
     setCategory('All');
-    setStatusFilter('All');
+    onStatusFilterChange('All');
   }
 
   const hasActiveFilters = search !== '' || category !== 'All' || statusFilter !== 'All';
@@ -325,7 +355,7 @@ export function InventoryTable({
         </Select>
         <Select
           value={statusFilter}
-          onValueChange={(v) => setStatusFilter(v as ItemStatus | 'All')}
+          onValueChange={(v) => onStatusFilterChange(v as ItemStatus | 'All')}
         >
           <SelectTrigger className="w-full sm:w-44">
             <SelectValue placeholder="Status" />
@@ -404,8 +434,8 @@ export function InventoryTable({
               <TableHead className="text-right">Min Threshold</TableHead>
               <TableHead className="min-w-[120px]">Batch No.</TableHead>
               {sortableHead('Expiration', 'expirationDate', 'min-w-[120px]')}
-              <TableHead className="min-w-[120px]">Status</TableHead>
-              <TableHead className="w-[140px] text-right">Actions</TableHead>
+              <TableHead className="min-w-[140px]">Status</TableHead>
+              <TableHead className="w-[190px] text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -418,7 +448,8 @@ export function InventoryTable({
             ) : (
               filtered.map((item, idx) => {
                 const status = getItemStatus(item);
-                const isLow = item.quantity <= item.minThreshold;
+                const flags = getItemFlags(item);
+                const isLow = flags.lowStock;
                 const isSelected = selected.has(item.id);
                 return (
                   <TableRow
@@ -468,21 +499,30 @@ export function InventoryTable({
                       {formatDate(item.expirationDate)}
                     </TableCell>
                     <TableCell className={rowPadding}>
-                      <StatusBadge status={status} />
+                      <StatusCell item={item} onToggleOrdered={onToggleOrdered} />
                     </TableCell>
                     <TableCell className={rowPadding}>
                       <div className="flex items-center justify-end gap-1">
-                        {isLow && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 gap-1 px-2 text-primary hover:bg-primary/10 hover:text-primary dark:text-primary dark:hover:bg-primary/15"
-                            onClick={() => onRestock(item)}
-                          >
-                            <Plus className="h-3.5 w-3.5" />
-                            10
-                          </Button>
-                        )}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 gap-1 px-2"
+                          onClick={() => onUse(item)}
+                          title={`Use stock of ${item.name}`}
+                        >
+                          <ArrowDownToLine className="h-3.5 w-3.5" />
+                          Use
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 gap-1 px-2 text-primary hover:bg-primary/10 hover:text-primary dark:hover:bg-primary/15"
+                          onClick={() => onReceive(item)}
+                          title={`Receive stock for ${item.name}`}
+                        >
+                          <PackagePlus className="h-3.5 w-3.5" />
+                          Receive
+                        </Button>
                         <Button
                           variant="ghost"
                           size="icon"
@@ -520,7 +560,7 @@ export function InventoryTable({
         ) : (
           filtered.map((item) => {
             const status = getItemStatus(item);
-            const isLow = item.quantity <= item.minThreshold;
+            const isLow = getItemFlags(item).lowStock;
             const isSelected = selected.has(item.id);
             return (
               <div
@@ -546,7 +586,7 @@ export function InventoryTable({
                       </p>
                     </div>
                   </div>
-                  <StatusBadge status={status} />
+                  <StatusCell item={item} onToggleOrdered={onToggleOrdered} />
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 pl-2 text-xs">
                   <div className="flex justify-between">
@@ -573,18 +613,25 @@ export function InventoryTable({
                     <span>{formatDate(item.expirationDate)}</span>
                   </div>
                 </div>
-                <div className="mt-3 flex items-center gap-2 pl-2">
-                  {isLow && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-8 gap-1 border-primary/30 text-primary hover:bg-primary/10"
-                      onClick={() => onRestock(item)}
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      Restock +10
-                    </Button>
-                  )}
+                <div className="mt-3 flex flex-wrap items-center gap-2 pl-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 gap-1"
+                    onClick={() => onUse(item)}
+                  >
+                    <ArrowDownToLine className="h-3.5 w-3.5" />
+                    Use
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 gap-1 border-primary/30 text-primary hover:bg-primary/10"
+                    onClick={() => onReceive(item)}
+                  >
+                    <PackagePlus className="h-3.5 w-3.5" />
+                    Receive
+                  </Button>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -624,6 +671,56 @@ export function InventoryTable({
           </button>
         )}
       </div>
+    </div>
+  );
+}
+
+function StatusCell({
+  item,
+  onToggleOrdered,
+}: {
+  item: InventoryItem;
+  onToggleOrdered: (item: InventoryItem) => void;
+}) {
+  const flags = getItemFlags(item);
+  const status = getItemStatus(item);
+  const extras: ItemStatus[] = [];
+  if (flags.expired && status !== 'Expired') extras.push('Expired');
+  if (flags.expiringSoon && status !== 'Expiring Soon') extras.push('Expiring Soon');
+  if (flags.lowStock && status !== 'Low Stock') extras.push('Low Stock');
+
+  return (
+    <div className="flex flex-col items-start gap-1.5">
+      <div className="flex flex-wrap items-center gap-1">
+        <StatusBadge status={status} />
+        {extras.map((extra) => (
+          <span
+            key={extra}
+            className={cn(
+              'whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[10px] font-medium',
+              EXTRA_FLAG_STYLES[extra]
+            )}
+          >
+            {extra}
+          </span>
+        ))}
+      </div>
+      {flags.lowStock && (
+        <button
+          type="button"
+          onClick={() => onToggleOrdered(item)}
+          className={cn(
+            'flex items-center gap-1 rounded px-1 text-[11px] transition-colors hover:underline',
+            item.ordered
+              ? 'text-emerald-600 dark:text-emerald-400'
+              : 'text-muted-foreground hover:text-primary'
+          )}
+          aria-label={item.ordered ? `Clear ordered mark for ${item.name}` : `Mark ${item.name} as ordered`}
+        >
+          <Check className="h-3 w-3" />
+          {item.ordered ? 'Ordered' : 'Mark ordered'}
+        </button>
+      )}
     </div>
   );
 }

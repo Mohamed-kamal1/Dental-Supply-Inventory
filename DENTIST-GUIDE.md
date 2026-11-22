@@ -33,6 +33,7 @@ The colored banner at the top appears when items need your attention. It shows t
 
 - Click the **X** button to hide the banner temporarily.
 - If there are expired items, a **"Mark expired as disposed"** button appears. Click it to remove all expired items from your inventory at once.
+- One batch can appear in two groups. For example, pouches with 5 boxes left that expire in 12 days appear under both **Low Stock** and **Expiring Soon**, so neither problem is hidden.
 
 ---
 
@@ -48,6 +49,8 @@ The four cards show:
 | **Expired** | Items past their expiration date — dispose of these |
 
 The colored bar on the left of each card matches its urgency level. A thin progress bar under each card shows what percentage of your total inventory it represents.
+
+**Click any card** to jump to the inventory table filtered to that work list. Low-stock items are sorted by quantity (fewest first); expiring and expired items are sorted by date (soonest first). The counts can add up to more than the total because one batch can have two problems at once.
 
 ---
 
@@ -91,11 +94,13 @@ Each filter option shows a count badge so you can see how many items match befor
 Click any column header with a sort icon to sort by that column. Click again to reverse the order. Sortable columns: Item Name, Category, Stock, and Expiration.
 
 ### Understanding Row Colors
-Each row has a colored strip on the left edge:
+Each row has a colored strip on the left edge for its most urgent status:
 - **Green** — In Stock (healthy)
 - **Amber** — Low Stock (order soon)
 - **Orange** — Expiring Soon (use first)
 - **Red** — Expired (dispose now)
+
+If a batch has another problem too, you will see smaller extra labels next to the main badge — for example "Expiring Soon" plus "Low Stock".
 
 ### Reading the Stock Bar
 In the Stock column, a small progress bar shows your current quantity relative to the minimum threshold. The thin vertical line on the bar marks where your minimum threshold sits. If the bar is amber, the item is at or below its minimum.
@@ -134,9 +139,24 @@ The app validates your input and shows an error message if any field is missing 
 
 ---
 
-## Restocking an Item
+## Using Stock
 
-When an item is at or below its minimum threshold, a **"+10"** button appears in the Actions column. Click it to add 10 units to that item's stock. A confirmation dialog shows the current and new quantities before you confirm.
+Click **Use** on an item's row, enter how many units were used, and confirm. The quantity cannot go below zero, and the change is recorded in the activity log. This is better than editing the number directly because you can later see what was used and when.
+
+---
+
+## Receiving a Delivery
+
+Click **Receive** on an item's row and enter the quantity from the delivery note. Choose:
+
+- **Add to this batch** — the delivery has the same batch number and expiry; the quantity simply increases.
+- **Create a new batch** — enter the new batch number and expiry date. A separate row is created, so the new expiry is tracked correctly instead of being mixed with older stock.
+
+---
+
+## Marking Items as Ordered
+
+When a low-stock item has been ordered but not yet delivered, click **Mark ordered** under its status badge. It changes to a green **Ordered** label so nobody orders it a second time. The mark is cleared automatically when stock is received into that batch.
 
 ---
 
@@ -160,6 +180,20 @@ Click the **Export CSV** button in the toolbar to download your filtered invento
 
 ---
 
+## Checking Stock Activity
+
+Click **Activity** in the header to see a time-stamped list of every change: items added, stock used, deliveries received, disposals, edits, and deletions. If a quantity looks wrong, this log shows how it got that way.
+
+In the Activity dialog you can also **Clear activity** (empties the log) or **Reset demo data** (restores the original sample items).
+
+---
+
+## Where Your Data Is Saved
+
+Your inventory and activity log are saved in this browser on this device. They survive closing the tab or restarting the computer, but they are **not shared** with other computers or browsers. A shared, multi-device setup needs a backend service.
+
+---
+
 ## Switching Between Light and Dark Mode
 
 Click the sun/moon icon in the top-right corner of the header to switch between light and dark themes. Your preference is saved automatically.
@@ -173,4 +207,6 @@ Click the sun/moon icon in the top-right corner of the header to switch between 
 3. **Use first-in, first-out (FIFO)** — items expiring soon should be used before newer stock. The Expiry Timeline chart helps you identify these.
 4. **Export before audits** — use the CSV export to share inventory data with practice managers or during compliance checks.
 5. **Dispose of expired items promptly** — using expired dental materials can compromise patient safety and treatment outcomes.
-6. **Update quantities after restocking** — when a delivery arrives, edit the item or use the restock button to keep numbers accurate.
+6. **Log deliveries with Receive** — enter the new batch and expiry from the box so old and new stock do not get mixed.
+7. **Use the Use button during the day** — the running activity log makes discrepancies easy to trace.
+8. **Mark low items as Ordered** — the green Ordered label prevents duplicate purchase orders.

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { AlertTriangle, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/status-badge';
-import type { AlertItem } from '@/hooks/use-inventory';
+import { getItemFlags, type AlertItem } from '@/hooks/use-inventory';
 import { cn } from '@/lib/utils';
 
 interface AlertsBannerProps {
@@ -142,22 +142,32 @@ export function AlertsBanner({ alerts, onMarkExpiredDisposed }: AlertsBannerProp
               </span>
             </div>
             <div className="flex flex-wrap gap-2">
-              {group.items.map(({ item, status, daysUntilExpiry }) => (
-                <div
-                  key={item.id}
-                  className="flex items-center gap-2 rounded-lg border border-border/50 bg-card/80 px-3 py-1.5 text-xs transition-colors hover:bg-muted/50"
-                >
-                  <span className="font-medium text-foreground">{item.name}</span>
-                  <span className="text-muted-foreground">
-                    {status === 'Expired'
-                      ? `expired ${Math.abs(daysUntilExpiry)}d ago`
-                      : status === 'Expiring Soon'
-                        ? `expires in ${daysUntilExpiry}d`
-                        : `${item.quantity} left (min ${item.minThreshold})`}
-                  </span>
-                  <StatusBadge status={status} />
-                </div>
-              ))}
+              {group.items.map(({ item, status, daysUntilExpiry }) => {
+                const flags = getItemFlags(item);
+                const extra =
+                  status === 'Low Stock' && flags.expiringSoon
+                    ? ` · expires in ${daysUntilExpiry}d`
+                    : status === 'Expiring Soon' && flags.lowStock
+                      ? ` · ${item.quantity} left`
+                      : '';
+                return (
+                  <div
+                    key={`${item.id}-${status}`}
+                    className="flex items-center gap-2 rounded-lg border border-border/50 bg-card/80 px-3 py-1.5 text-xs transition-colors hover:bg-muted/50"
+                  >
+                    <span className="font-medium text-foreground">{item.name}</span>
+                    <span className="text-muted-foreground">
+                      {status === 'Expired'
+                        ? `expired ${Math.abs(daysUntilExpiry)}d ago`
+                        : status === 'Expiring Soon'
+                          ? `expires in ${daysUntilExpiry}d`
+                          : `${item.quantity} left (min ${item.minThreshold})`}
+                      {extra}
+                    </span>
+                    <StatusBadge status={status} />
+                  </div>
+                );
+              })}
             </div>
           </div>
         ))}

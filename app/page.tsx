@@ -1,14 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { Activity, BarChart3, Stethoscope } from 'lucide-react';
+import { Activity, BarChart3, History, Stethoscope } from 'lucide-react';
 import { toast } from 'sonner';
+import { ActivityDialog } from '@/components/activity-dialog';
 import { AlertsBanner } from '@/components/alerts-banner';
 import { Charts } from '@/components/charts';
-import { InventoryTable } from '@/components/inventory-table';
+import { InventoryTable, type TableSortRequest } from '@/components/inventory-table';
 import { ItemDialog } from '@/components/item-dialog';
 import { MetricCards } from '@/components/metric-cards';
+import { StockDialog, type StockDialogMode } from '@/components/stock-dialog';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,28 +24,41 @@ import {
 } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
 import { useInventory } from '@/hooks/use-inventory';
-import type { InventoryItem } from '@/lib/types';
+import type { InventoryItem, ItemStatus } from '@/lib/types';
+
+interface StockTarget {
+  mode: StockDialogMode;
+  item: InventoryItem;
+}
 
 export default function Home() {
   const {
     items,
     summary,
     alerts,
+    history,
     lastUpdated,
     addItem,
     updateItem,
     deleteItem,
     deleteItems,
-    restockItem,
+    consumeItem,
+    receiveStock,
+    toggleOrdered,
     markExpiredDisposed,
+    resetDemo,
+    clearHistory,
   } = useInventory();
 
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [activityOpen, setActivityOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<InventoryItem | null>(null);
   const [bulkDeleteTarget, setBulkDeleteTarget] = useState<InventoryItem[]>([]);
-  const [restockTarget, setRestockTarget] = useState<InventoryItem | null>(null);
+  const [stockTarget, setStockTarget] = useState<StockTarget | null>(null);
   const [chartsVisible, setChartsVisible] = useState(true);
+  const [statusFilter, setStatusFilter] = useState<ItemStatus | 'All'>('All');
+  const [sortRequest, setSortRequest] = useState<TableSortRequest | null>(null);
 
   function handleOpenAdd() {
     setEditingItem(null);
@@ -64,6 +80,49 @@ export default function Home() {
     }
   }
 
+  function handleFilter(status: ItemStatus | 'All') {
+    setStatusFilter(status);
+    const sort: Pick<TableSortRequest, 'key' | 'dir'> =
+      status === 'Low Stock'
+        ? { key: 'quantity', dir: 'asc' }
+        : status === 'Expiring Soon' || status === 'Expired'
+          ? { key: 'expirationDate', dir: 'asc' }
+          : { key: 'name', dir: 'asc' };
+    setSortRequest({ ...sort, nonce: Date.now() + Math.random() });
+    document
+      .getElementById('inventory-section')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function handleUse(item: InventoryItem, amount: number) {
+    consumeItem(item.id, amount);
+    toast.success('Stock used', {
+      description: `${amount} unit${amount === 1 ? '' : 's'} removed from ${item.name}.`,
+    });
+  }
+
+  function handleReceive(
+    item: InventoryItem,
+    amount: number,
+    batchNumber: string,
+    expirationDate: string,
+    asNewBatch: boolean
+  ) {
+    receiveStock(item, amount, batchNumber, expirationDate, asNewBatch);
+    toast.success('Stock received', {
+      description: asNewBatch
+        ? `${amount} unit${amount === 1 ? '' : 's'} added as batch ${batchNumber}.`
+        : `${amount} unit${amount === 1 ? '' : 's'} added to ${item.name}.`,
+    });
+  }
+
+  function handleToggleOrdered(item: InventoryItem) {
+    toggleOrdered(item.id);
+    toast.success(item.ordered ? 'Ordered mark cleared' : 'Marked as ordered', {
+      description: `${item.name} ${item.ordered ? 'is no longer marked as ordered.' : 'will be flagged as ordered until received.'}`,
+    });
+  }
+
   function confirmDelete() {
     if (deleteTarget) {
       deleteItem(deleteTarget.id);
@@ -80,21 +139,19 @@ export default function Home() {
     setBulkDeleteTarget([]);
   }
 
-  function confirmRestock() {
-    if (restockTarget) {
-      restockItem(restockTarget.id, 10);
-      toast.success('Item restocked', {
-        description: `Added 10 units to ${restockTarget.name}.`,
-      });
-    }
-    setRestockTarget(null);
-  }
-
   function handleMarkExpiredDisposed() {
     const count = alerts.filter((a) => a.status === 'Expired').length;
     markExpiredDisposed();
     toast.success('Expired items disposed', {
       description: `${count} expired item${count === 1 ? '' : 's'} removed from inventory.`,
+    });
+  }
+
+  function handleReset() {
+    resetDemo();
+    setActivityOpen(false);
+    toast.success('Demo data restored', {
+      description: 'Your previous changes on this device were cleared.',
     });
   }
 
@@ -120,6 +177,16 @@ export default function Home() {
               <Activity className="h-4 w-4 text-primary" />
               <span>Live monitoring</span>
             </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="gap-2"
+              onClick={() => setActivityOpen(true)}
+            >
+              <History className="h-4 w-4" />
+              <span className="hidden sm:inline">Activity</span>
+              <span className="sr-only sm:hidden">Stock activity</span>
+            </Button>
             <ThemeToggle />
           </div>
         </div>
@@ -131,7 +198,11 @@ export default function Home() {
           onMarkExpiredDisposed={handleMarkExpiredDisposed}
         />
 
-        <MetricCards summary={summary} onAddItem={handleOpenAdd} />
+        <MetricCards
+          summary={summary}
+          onAddItem={handleOpenAdd}
+          onFilter={handleFilter}
+        />
 
         {/* Summary strip */}
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border bg-card px-4 py-3 text-sm shadow-sm animate-fade-in">
@@ -144,7 +215,7 @@ export default function Home() {
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
             <span className="text-muted-foreground">In Stock</span>
             <span className="font-semibold tabular-nums text-foreground">
-              {summary.total - summary.lowStock - summary.expiringSoon - summary.expired}
+              {summary.inStock}
             </span>
           </div>
           <div className="h-4 w-px bg-border" />
@@ -171,6 +242,10 @@ export default function Home() {
               {summary.expired}
             </span>
           </div>
+          <p className="w-full text-xs text-muted-foreground">
+            Counts can overlap: an item can be both low on stock and near expiry.
+            Click a card above to see its work list.
+          </p>
         </div>
 
         {/* Collapsible charts section */}
@@ -197,7 +272,10 @@ export default function Home() {
           )}
         </div>
 
-        <section className="rounded-xl border bg-card p-4 shadow-sm sm:p-6 animate-slide-up">
+        <section
+          id="inventory-section"
+          className="scroll-mt-20 rounded-xl border bg-card p-4 shadow-sm sm:p-6 animate-slide-up"
+        >
           <div className="mb-4">
             <h2 className="text-lg font-semibold text-foreground">
               Inventory
@@ -208,24 +286,32 @@ export default function Home() {
           </div>
           <InventoryTable
             items={items}
+            statusFilter={statusFilter}
+            onStatusFilterChange={setStatusFilter}
             onEdit={handleOpenEdit}
             onDelete={setDeleteTarget}
-            onRestock={setRestockTarget}
+            onUse={(item) => setStockTarget({ mode: 'use', item })}
+            onReceive={(item) => setStockTarget({ mode: 'receive', item })}
+            onToggleOrdered={handleToggleOrdered}
             onBulkDelete={setBulkDeleteTarget}
+            sortRequest={sortRequest}
           />
         </section>
 
-        <footer className="pb-4 text-center text-xs text-muted-foreground/80">
-          Last updated {lastUpdated.toLocaleTimeString('en-US', {
-            hour: '2-digit',
-            minute: '2-digit',
-          })}{' '}
-          on{' '}
-          {lastUpdated.toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric',
-          })}
+        <footer className="space-y-1 pb-4 text-center text-xs text-muted-foreground/80">
+          <p>
+            Last updated {lastUpdated.toLocaleTimeString('en-US', {
+              hour: '2-digit',
+              minute: '2-digit',
+            })}{' '}
+            on{' '}
+            {lastUpdated.toLocaleDateString('en-US', {
+              month: 'short',
+              day: 'numeric',
+              year: 'numeric',
+            })}
+          </p>
+          <p>Changes are saved in this browser only, on this device.</p>
         </footer>
       </main>
 
@@ -234,6 +320,26 @@ export default function Home() {
         onOpenChange={setDialogOpen}
         editingItem={editingItem}
         onSubmit={handleSubmit}
+      />
+
+      <StockDialog
+        open={stockTarget !== null}
+        onOpenChange={(open) => !open && setStockTarget(null)}
+        mode={stockTarget?.mode ?? 'use'}
+        item={stockTarget?.item ?? null}
+        onUse={handleUse}
+        onReceive={handleReceive}
+      />
+
+      <ActivityDialog
+        open={activityOpen}
+        onOpenChange={setActivityOpen}
+        events={history}
+        onClear={() => {
+          clearHistory();
+          toast.success('Activity cleared');
+        }}
+        onReset={handleReset}
       />
 
       {/* Single delete confirmation */}
@@ -281,29 +387,6 @@ export default function Home() {
               onClick={confirmBulkDelete}
             >
               Delete {bulkDeleteTarget.length} Item{bulkDeleteTarget.length === 1 ? '' : 's'}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {/* Restock confirmation */}
-      <AlertDialog
-        open={restockTarget !== null}
-        onOpenChange={(open) => !open && setRestockTarget(null)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Restock this item?</AlertDialogTitle>
-            <AlertDialogDescription>
-              {restockTarget
-                ? `10 units will be added to "${restockTarget.name}", bringing the total from ${restockTarget.quantity} to ${restockTarget.quantity + 10}.`
-                : ''}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmRestock}>
-              Add 10 Units
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

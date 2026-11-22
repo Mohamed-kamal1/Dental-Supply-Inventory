@@ -5,10 +5,12 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import type { InventorySummary } from '@/hooks/use-inventory';
+import type { ItemStatus } from '@/lib/types';
 
 interface MetricCardsProps {
   summary: InventorySummary;
   onAddItem: () => void;
+  onFilter: (status: ItemStatus | 'All') => void;
 }
 
 interface CardConfig {
@@ -65,7 +67,15 @@ const CARDS: CardConfig[] = [
   },
 ];
 
-export function MetricCards({ summary, onAddItem }: MetricCardsProps) {
+const CARD_FILTERS: Record<keyof InventorySummary, ItemStatus | 'All'> = {
+  total: 'All',
+  inStock: 'In Stock',
+  lowStock: 'Low Stock',
+  expiringSoon: 'Expiring Soon',
+  expired: 'Expired',
+};
+
+export function MetricCards({ summary, onAddItem, onFilter }: MetricCardsProps) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {CARDS.map((cfg) => {
@@ -75,10 +85,16 @@ export function MetricCards({ summary, onAddItem }: MetricCardsProps) {
           ? Math.min(100, (value / summary.total) * 100)
           : 100;
         return (
-          <Card
+          <button
             key={cfg.key}
+            type="button"
+            onClick={() => onFilter(CARD_FILTERS[cfg.key])}
+            aria-label={`Show ${cfg.label.toLowerCase()} items in the inventory table`}
+            className="w-full text-left"
+          >
+          <Card
             className={cn(
-              'relative overflow-hidden p-5 transition-all duration-200 hover:shadow-md',
+              'relative h-full overflow-hidden p-5 transition-all duration-200 hover:shadow-md',
               cfg.hoverBorder,
               cfg.staggerClass
             )}
@@ -117,6 +133,7 @@ export function MetricCards({ summary, onAddItem }: MetricCardsProps) {
               </div>
             )}
           </Card>
+          </button>
         );
       })}
       <Button

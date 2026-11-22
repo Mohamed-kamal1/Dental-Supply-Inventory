@@ -259,7 +259,7 @@ export function Charts({ items }: ChartsProps) {
 
       <ChartCard
         title="Stock Health"
-        description="Status breakdown of all items"
+        description="Primary status of each item (expiry takes priority)"
       >
         {totalItems === 0 ? (
           <NoDataState />
