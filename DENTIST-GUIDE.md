@@ -14,8 +14,8 @@ This app helps your dental practice keep track of supplies so you never run out 
 
 When you open the app, you'll see the main dashboard with four sections:
 
-1. **Alerts banner** (top) — warns you about items that need attention
-2. **Metric cards** — quick numbers showing total items, low stock, expiring soon, and expired
+1. **Stock overview** — cards showing total items, low stock, expiring soon, and expired
+2. **Alerts banner** — warns you about items that need attention
 3. **Analytics charts** — visual breakdowns of your inventory
 4. **Inventory table** — the full list of your supplies
 
@@ -23,7 +23,7 @@ When you open the app, you'll see the main dashboard with four sections:
 
 ## Understanding the Alerts Banner
 
-The colored banner at the top appears when items need your attention. It shows three types of alerts:
+The banner below Stock overview appears when items need your attention. Tap it to see details for three types of alerts:
 
 - **Expired** (red) — items past their expiration date. These should be disposed of immediately.
 - **Expiring Soon** (orange) — items expiring within 30 days. Plan to use these first.
@@ -32,7 +32,7 @@ The colored banner at the top appears when items need your attention. It shows t
 ### Dismissing Alerts
 
 - Click the **X** button to hide the banner temporarily.
-- If there are expired items, a **"Mark expired as disposed"** button appears. Click it to remove all expired items from your inventory at once.
+- If there are expired items, expand the banner to find **Mark expired as disposed**. This removes all expired items from your inventory at once.
 - One batch can appear in two groups. For example, pouches with 5 boxes left that expire in 12 days appear under both **Low Stock** and **Expiring Soon**, so neither problem is hidden.
 
 ---
@@ -48,15 +48,15 @@ The four cards show:
 | **Expiring Soon** | Items expiring within 30 days — use these first |
 | **Expired** | Items past their expiration date — dispose of these |
 
-The colored bar on the left of each card matches its urgency level. A thin progress bar under each card shows what percentage of your total inventory it represents.
+The icon and progress bar on each card match its urgency level. The bar shows what percentage of your total inventory it represents.
 
 **Click any card** to jump to the inventory table filtered to that work list. Low-stock items are sorted by quantity (fewest first); expiring and expired items are sorted by date (soonest first). The counts can add up to more than the total because one batch can have two problems at once.
 
 ---
 
-## Using the Summary Strip
+## Finding Items In Stock
 
-Below the metric cards, a horizontal strip shows all four status counts in one row with colored dots. This gives you a quick snapshot of your inventory health without scrolling.
+Tap the **in stock** count below the metric cards to see batches with no low-stock or expiry warnings.
 
 ---
 

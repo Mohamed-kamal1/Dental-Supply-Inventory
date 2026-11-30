@@ -13,7 +13,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Card } from '@/components/ui/card';
 import { CATEGORIES, type InventoryItem, type ItemStatus } from '@/lib/types';
 import { getItemStatus } from '@/hooks/use-inventory';
 import { cn } from '@/lib/utils';
@@ -36,6 +35,8 @@ const CATEGORY_COLORS = [
   'hsl(var(--chart-4))',
 ];
 
+const AXIS_TICK = { fontSize: 11, fill: 'hsl(var(--muted-foreground))' };
+
 function daysUntil(dateStr: string): number {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -47,19 +48,17 @@ function ChartCard({
   title,
   description,
   children,
-  className,
 }: {
   title: string;
   description: string;
   children: React.ReactNode;
-  className?: string;
 }) {
   return (
-    <Card className={cn('p-4 transition-shadow duration-200 hover:shadow-md sm:p-5 animate-slide-up', className)}>
-      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+    <div className="glass-panel min-w-0 rounded-3xl p-4 sm:p-5">
+      <h3 className="text-base font-semibold tracking-tight">{title}</h3>
       <p className="mb-4 text-xs text-muted-foreground">{description}</p>
       {children}
-    </Card>
+    </div>
   );
 }
 
@@ -81,7 +80,7 @@ function ChartTooltip({
   const displayLabel = label ?? payload[0].payload.name;
   const value = payload[0].value;
   return (
-    <div className="rounded-lg border bg-popover px-3 py-2 text-xs shadow-lg">
+    <div className="glass-frost rounded-xl px-3 py-2 text-xs">
       <p className="font-medium text-popover-foreground">{displayLabel}</p>
       <p className="text-muted-foreground">
         {value} item{value === 1 ? '' : 's'}
@@ -189,7 +188,7 @@ export function Charts({ items }: ChartsProps) {
             >
               <XAxis
                 type="number"
-                tick={{ fontSize: 11 }}
+                tick={AXIS_TICK}
                 tickLine={false}
                 axisLine={false}
                 allowDecimals={false}
@@ -197,7 +196,7 @@ export function Charts({ items }: ChartsProps) {
               <YAxis
                 type="category"
                 dataKey="name"
-                tick={{ fontSize: 11 }}
+                tick={AXIS_TICK}
                 tickLine={false}
                 axisLine={false}
                 width={130}
@@ -230,12 +229,12 @@ export function Charts({ items }: ChartsProps) {
             <BarChart data={expiryData} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
               <XAxis
                 dataKey="range"
-                tick={{ fontSize: 11 }}
+                tick={AXIS_TICK}
                 tickLine={false}
                 axisLine={false}
               />
               <YAxis
-                tick={{ fontSize: 11 }}
+                tick={AXIS_TICK}
                 tickLine={false}
                 axisLine={false}
                 allowDecimals={false}
@@ -313,9 +312,11 @@ export function Charts({ items }: ChartsProps) {
                 return (
                   <button
                     key={entry.name}
+                    type="button"
+                    aria-pressed={!isHidden}
                     onClick={() => toggleStatus(entry.name)}
                     className={cn(
-                      'flex min-h-8 items-center gap-1.5 rounded px-1 text-xs transition-opacity hover:opacity-80',
+                      'glass-control flex min-h-8 items-center gap-1.5 rounded-full px-2.5 text-xs hover:bg-accent',
                       isHidden && 'opacity-40'
                     )}
                   >

@@ -144,18 +144,16 @@ function loadStoredState(): StoredState | null {
 }
 
 export function useInventory() {
-  const [items, setItems] = useState<InventoryItem[]>(SEED_ITEMS);
+  const [items, setItems] = useState<InventoryItem[]>([]);
   const [history, setHistory] = useState<StockEvent[]>([]);
   const [hydrated, setHydrated] = useState(false);
-  const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+  const [lastUpdated, setLastUpdated] = useState(() => new Date());
 
-  // Load before persisting so the seed data never overwrites saved changes.
+  // Resolve browser storage and date-sensitive demo data after hydration.
   useEffect(() => {
     const stored = loadStoredState();
-    if (stored) {
-      setItems(stored.items);
-      setHistory(stored.history);
-    }
+    setItems(stored?.items ?? SEED_ITEMS);
+    if (stored) setHistory(stored.history);
     setHydrated(true);
   }, []);
 

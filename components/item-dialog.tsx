@@ -109,7 +109,7 @@ export function ItemDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{editingItem ? 'Edit Item' : 'Add New Item'}</DialogTitle>
           <DialogDescription>
@@ -213,7 +213,7 @@ export function ItemDialog({
             </div>
           </div>
 
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-2">
             <Label htmlFor="expirationDate">Expiration Date</Label>
             <Input
               id="expirationDate"
@@ -236,7 +236,7 @@ export function ItemDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" className="bg-primary text-primary-foreground hover:bg-primary/90">
+            <Button type="submit">
               {editingItem ? 'Save Changes' : 'Add Item'}
             </Button>
           </DialogFooter>

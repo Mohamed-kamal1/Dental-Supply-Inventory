@@ -4,65 +4,81 @@
 
 @layer base {
   :root {
-    --background: 210 20% 98%;
-    --foreground: 200 25% 12%;
-    --card: 0 0% 100%;
-    --card-foreground: 200 25% 12%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 200 25% 12%;
-    --primary: 172 76% 32%;
+    --background: 214 28% 94%;
+    --foreground: 221 40% 16%;
+    --card: 210 60% 98%;
+    --card-foreground: 221 40% 16%;
+    --popover: 212 67% 98%;
+    --popover-foreground: 221 40% 16%;
+    --primary: 172 82% 23%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 200 20% 94%;
-    --secondary-foreground: 200 25% 20%;
-    --muted: 200 16% 93%;
-    --muted-foreground: 200 12% 42%;
-    --accent: 172 30% 90%;
-    --accent-foreground: 172 60% 20%;
-    --destructive: 0 72% 52%;
+    --secondary: 211 44% 94%;
+    --secondary-foreground: 221 31% 24%;
+    --muted: 213 30% 91%;
+    --muted-foreground: 218 22% 37%;
+    --accent: 173 41% 91%;
+    --accent-foreground: 173 64% 21%;
+    --destructive: 0 72% 43%;
     --destructive-foreground: 0 0% 100%;
     --success: 142 64% 38%;
     --success-foreground: 0 0% 100%;
     --warning: 38 90% 45%;
     --warning-foreground: 0 0% 100%;
-    --border: 200 16% 88%;
-    --input: 200 16% 88%;
-    --ring: 172 76% 32%;
+    --border: 213 27% 84%;
+    --input: 213 28% 80%;
+    --ring: 172 73% 29%;
     --chart-1: 172 58% 39%;
     --chart-2: 197 55% 45%;
     --chart-3: 43 74% 56%;
     --chart-4: 27 87% 60%;
     --chart-5: 0 72% 55%;
-    --radius: 0.625rem;
+    --radius: 0.875rem;
+    --glass-surface: hsl(0 0% 100% / 0.55);
+    --glass-frost: hsl(213 80% 98% / 0.76);
+    --glass-dialog-fill: hsl(213 80% 98% / 0.89);
+    --glass-control: hsl(214 62% 98% / 0.52);
+    --glass-edge: hsl(0 0% 100% / 0.85);
+    --glass-shine: hsl(0 0% 100% / 0.55);
+    --glass-line: hsl(217 30% 46% / 0.23);
+    --glass-shadow: hsl(220 48% 29% / 0.18);
   }
   .dark {
-    --background: 205 30% 6%;
-    --foreground: 200 15% 94%;
-    --card: 205 26% 11%;
-    --card-foreground: 200 15% 94%;
-    --popover: 205 26% 12%;
-    --popover-foreground: 200 15% 94%;
-    --primary: 172 65% 45%;
-    --primary-foreground: 172 40% 8%;
-    --secondary: 200 20% 17%;
-    --secondary-foreground: 200 15% 90%;
-    --muted: 200 20% 15%;
-    --muted-foreground: 200 14% 64%;
-    --accent: 200 22% 19%;
-    --accent-foreground: 172 50% 68%;
-    --destructive: 0 65% 45%;
+    --background: 224 29% 10%;
+    --foreground: 214 48% 96%;
+    --card: 222 35% 16%;
+    --card-foreground: 214 48% 96%;
+    --popover: 222 35% 17%;
+    --popover-foreground: 214 48% 96%;
+    --primary: 169 69% 68%;
+    --primary-foreground: 174 70% 11%;
+    --secondary: 219 26% 21%;
+    --secondary-foreground: 214 32% 90%;
+    --muted: 219 24% 22%;
+    --muted-foreground: 216 27% 76%;
+    --accent: 215 29% 25%;
+    --accent-foreground: 170 68% 79%;
+    --destructive: 0 66% 42%;
     --destructive-foreground: 0 0% 98%;
     --success: 142 55% 45%;
     --success-foreground: 0 0% 98%;
     --warning: 38 82% 53%;
     --warning-foreground: 0 0% 98%;
-    --border: 200 20% 20%;
-    --input: 200 20% 22%;
-    --ring: 172 65% 45%;
+    --border: 217 23% 30%;
+    --input: 217 23% 35%;
+    --ring: 169 72% 69%;
     --chart-1: 172 55% 50%;
     --chart-2: 197 55% 55%;
     --chart-3: 43 75% 62%;
     --chart-4: 27 82% 62%;
     --chart-5: 0 65% 55%;
+    --glass-surface: hsl(224 32% 18% / 0.58);
+    --glass-frost: hsl(222 38% 15% / 0.82);
+    --glass-dialog-fill: hsl(222 38% 15% / 0.91);
+    --glass-control: hsl(220 31% 23% / 0.58);
+    --glass-edge: hsl(214 70% 87% / 0.27);
+    --glass-shine: hsl(214 78% 91% / 0.12);
+    --glass-line: hsl(214 61% 85% / 0.24);
+    --glass-shadow: hsl(227 75% 4% / 0.46);
   }
 }
 
@@ -71,20 +87,18 @@
     @apply border-border;
   }
   html {
-    scroll-behavior: smooth;
+    @apply bg-background;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-  /* Prevent iOS Safari from zooming when focusing form fields. */
-  @media (max-width: 640px) {
-    input,
-    select,
-    textarea {
-      font-size: 16px;
-    }
   }
   ::-webkit-scrollbar {
     width: 8px;
@@ -101,37 +115,59 @@
   }
 }
 
+@layer components {
+  /* Repeated surfaces use translucent fills; blur is reserved for floating UI. */
+  .glass-panel,
+  .glass-frost {
+    border: 1px solid var(--glass-edge);
+    background-color: var(--glass-surface);
+    box-shadow: inset 0 1px 0 var(--glass-shine),
+      inset 0 -1px 0 hsl(var(--foreground) / 0.05),
+      0 12px 32px -16px var(--glass-shadow),
+      0 1px 3px var(--glass-shadow);
+  }
+
+  .glass-frost {
+    background-color: hsl(var(--popover));
+  }
+
+  .glass-dialog {
+    --glass-frost: var(--glass-dialog-fill);
+  }
+
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .glass-frost {
+      background-color: var(--glass-frost);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      backdrop-filter: blur(18px) saturate(140%);
+    }
+  }
+
+  .glass-control {
+    border: 1px solid var(--glass-line);
+    background-color: var(--glass-control);
+    box-shadow: inset 0 1px 0 var(--glass-shine);
+  }
+
+  .glass-button {
+    border: 1px solid hsl(var(--foreground) / 0.15);
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.25),
+      0 4px 12px -4px var(--glass-shadow);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .glass-panel,
+    .glass-frost,
+    .glass-control {
+      background-color: hsl(var(--card));
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;
-  }
-}
-
-@layer utilities {
-  .animate-stagger-1 {
-    animation: slide-up 0.4s ease-out 0.05s both;
-  }
-  .animate-stagger-2 {
-    animation: slide-up 0.4s ease-out 0.1s both;
-  }
-  .animate-stagger-3 {
-    animation: slide-up 0.4s ease-out 0.15s both;
-  }
-  .animate-stagger-4 {
-    animation: slide-up 0.4s ease-out 0.2s both;
-  }
-  .animate-pulse-dot {
-    animation: pulse-dot 1.5s ease-in-out infinite;
-  }
-}
-
-@keyframes pulse-dot {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.4;
-    transform: scale(1.3);
   }
 }

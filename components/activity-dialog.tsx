@@ -74,10 +74,10 @@ export function ActivityDialog({
 }: ActivityDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <History className="h-5 w-5" />
+            <History aria-hidden="true" className="h-5 w-5 text-primary" />
             Stock activity
           </DialogTitle>
           <DialogDescription>
@@ -87,7 +87,7 @@ export function ActivityDialog({
 
         <div className="max-h-[55vh] space-y-2 overflow-y-auto pr-1">
           {events.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 py-10 text-center text-muted-foreground">
+            <div className="glass-control flex flex-col items-center gap-2 rounded-2xl px-3 py-8 text-center text-muted-foreground">
               <ClipboardList className="h-8 w-8 opacity-50" />
               <p className="text-sm font-medium">No activity yet</p>
               <p className="text-xs">Use, receive, or edit stock to see changes here.</p>
@@ -98,12 +98,15 @@ export function ActivityDialog({
               return (
                 <div
                   key={event.id}
-                  className="flex items-start gap-3 rounded-lg border px-3 py-2.5 text-sm"
+                  className="glass-control flex items-start gap-2.5 rounded-2xl px-3 py-2.5 text-sm"
                 >
                   <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', EVENT_COLORS[event.kind])} />
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                     <p className="font-medium text-foreground">{event.itemName}</p>
                     <p className="text-xs text-muted-foreground">{event.detail}</p>
+                    <time dateTime={event.at} className="mt-1 block text-[11px] text-muted-foreground">
+                      {formatTime(event.at)}
+                    </time>
                   </div>
                   <div className="shrink-0 text-right">
                     {typeof event.delta === 'number' && (
@@ -111,17 +114,14 @@ export function ActivityDialog({
                         className={cn(
                           'text-xs font-semibold tabular-nums',
                           event.delta > 0
-                            ? 'text-emerald-600 dark:text-emerald-400'
-                            : 'text-orange-600 dark:text-orange-400'
+                            ? 'text-emerald-800 dark:text-emerald-300'
+                            : 'text-orange-800 dark:text-orange-300'
                         )}
                       >
                         {event.delta > 0 ? '+' : ''}
                         {event.delta}
                       </p>
                     )}
-                    <p className="text-[10px] text-muted-foreground">
-                      {formatTime(event.at)}
-                    </p>
                   </div>
                 </div>
               );

@@ -101,10 +101,12 @@ export function StockDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            {isReceive ? <PackagePlus className="h-5 w-5" /> : <ArrowDownToLine className="h-5 w-5" />}
+            {isReceive
+              ? <PackagePlus aria-hidden="true" className="h-5 w-5 text-primary" />
+              : <ArrowDownToLine aria-hidden="true" className="h-5 w-5 text-primary" />}
             {isReceive ? 'Receive stock' : 'Use stock'}
           </DialogTitle>
           <DialogDescription>
@@ -114,7 +116,7 @@ export function StockDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+        <div className="glass-control flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl px-3 py-2 text-xs text-muted-foreground [overflow-wrap:anywhere]">
           <span className="font-medium text-foreground">{item.name}</span>
           <span>· batch <span className="font-mono">{item.batchNumber}</span></span>
           <span>· {item.quantity} available</span>
@@ -138,7 +140,6 @@ export function StockDialog({
                 setError('');
               }}
               placeholder={isReceive ? 'e.g. 12' : '1'}
-              className="h-11 text-base sm:h-10 sm:text-sm"
               inputMode="numeric"
               autoFocus
             />
@@ -148,14 +149,15 @@ export function StockDialog({
                 {item.quantity > 0 && (
                   <div className="flex gap-2">
                     {Array.from(new Set([1, 5, item.quantity]))
-                      .filter((n) => n > 0)
+                      .filter((n) => Number.isInteger(n) && n > 0 && n <= item.quantity)
                       .map((n) => (
                         <Button
                           key={n}
                           type="button"
                           variant="outline"
                           size="sm"
-                          className="h-9 flex-1"
+                          aria-pressed={Number(amount) === n}
+                          className="h-11 flex-1 aria-pressed:border-primary/50 aria-pressed:bg-accent sm:h-9"
                           onClick={() => {
                             setAmount(String(n));
                             setError('');
@@ -173,7 +175,12 @@ export function StockDialog({
           {isReceive && (
             <>
               <div className="space-y-2">
-                <label className="flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm">
+                <label
+                  className={cn(
+                    'glass-control flex cursor-pointer items-start gap-2 rounded-2xl p-3 text-sm',
+                    !asNewBatch && 'border-primary/50 bg-accent'
+                  )}
+                >
                   <input
                     type="radio"
                     name="receive-target"
@@ -190,8 +197,8 @@ export function StockDialog({
                 </label>
                 <label
                   className={cn(
-                    'flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm',
-                    asNewBatch && 'border-primary/50 bg-primary/5'
+                    'glass-control flex cursor-pointer items-start gap-2 rounded-2xl p-3 text-sm',
+                    asNewBatch && 'border-primary/50 bg-accent'
                   )}
                 >
                   <input
@@ -223,7 +230,7 @@ export function StockDialog({
                       }}
                     />
                   </div>
-                  <div className="space-y-2">
+                  <div className="min-w-0 space-y-2">
                     <Label htmlFor="receive-expiry">Expiration Date</Label>
                     <Input
                       id="receive-expiry"

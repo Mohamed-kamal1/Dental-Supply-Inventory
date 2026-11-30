@@ -6,8 +6,8 @@ A modern inventory management dashboard for dental practices. Track supplies, mo
 
 ### Dashboard Overview
 - **Metric cards** showing total items, low stock, expiring soon, and expired counts at a glance — click any card to filter the inventory table to that work list
-- **Summary strip** with a compact breakdown of all stock statuses; counts may overlap (an item can be low and near expiry at the same time)
-- **Alerts banner** with a pulsing indicator for expired items, grouped by severity (Expired, Expiring Soon, Low Stock); an item with two problems appears in both groups
+- **In stock** shortcut below the metric cards; warning counts may overlap when an item is low and near expiry
+- **Alerts banner** with expandable details grouped by severity (Expired, Expiring Soon, Low Stock); an item with two warnings appears in both groups
 
 ### Analytics
 - **Items by Category** — horizontal bar chart showing distribution across supply categories
@@ -21,8 +21,7 @@ A modern inventory management dashboard for dental practices. Track supplies, mo
 - Color-coded left edge on each row matching its status
 - Mini stock-level bar showing current quantity vs. minimum threshold
 - Zebra striping for easier scanning
-- Density toggle (comfortable / compact)
-- Sticky toolbar that stays visible while scrolling
+- Density toggle (comfortable / compact) and sticky filter toolbar on desktop
 - Bulk select and delete
 - CSV export of filtered results
 - Responsive: desktop table with mobile card layout
@@ -43,8 +42,7 @@ A modern inventory management dashboard for dental practices. Track supplies, mo
 - Note: storage is per-browser/device; shared inventory across multiple devices requires a backend
 
 ### Design
-- Light and dark mode with a teal primary color palette
-- Smooth entrance animations and micro-interactions
+- iPhone-inspired glass theme with light and dark palettes, frosted controls, and mobile bottom sheets
 - Fully responsive from mobile to desktop
 - Accessible with keyboard navigation and ARIA labels
 

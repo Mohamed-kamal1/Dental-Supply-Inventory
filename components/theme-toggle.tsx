@@ -6,30 +6,24 @@ import { useTheme } from 'next-themes';
 import { Button } from '@/components/ui/button';
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
 
-  if (!mounted) {
-    return (
-      <Button variant="ghost" size="icon" className="h-9 w-9">
-        <Sun className="h-4 w-4" />
-      </Button>
-    );
-  }
-
-  const isDark = theme === 'dark';
+  const isDark = mounted && resolvedTheme === 'dark';
+  const Icon = isDark ? Sun : Moon;
 
   return (
     <Button
-      variant="ghost"
+      variant="outline"
       size="icon"
-      className="h-9 w-9 transition-colors hover:bg-primary/10 hover:text-primary"
+      className="h-11 w-11"
+      disabled={!mounted}
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
     >
-      {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+      <Icon aria-hidden="true" className="h-[18px] w-[18px]" />
     </Button>
   );
 }
